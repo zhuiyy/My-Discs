@@ -939,6 +939,28 @@ const siteData = [
   },
   {
     "type": "concert",
+    "title": "“协奏鸣和·巨人登峰”汉努·林图执棒新加坡交响乐团交响音乐会",
+    "date": "2026-10-18",
+    "image": "../concerts/2026-10-18/cover.jpg",
+    "description": "- Sinfonia Concertante for Violin and Viola in E-flat major, K. 364 (with 蔡珂宜 & 何子毓) - Mozart\n- 牧歌 - 沙汉昆\n- *—INTERMISSION—*\n- Symphony No. 1 in D major \"Titan\" - Mahler\n- Andante festivo, JS 34b - Sibelius\n- *蔡珂宜 & 何子毓 & Hannu Lintu & Singapore Symphony Orchestra*\n- 国家大剧院, 音乐厅",
+    "venue": "国家大剧院",
+    "hall": "音乐厅",
+    "performers": [
+      "蔡珂宜",
+      "何子毓",
+      "Hannu Lintu",
+      "Singapore Symphony Orchestra"
+    ],
+    "program": [
+      "Sinfonia Concertante for Violin and Viola in E-flat major, K. 364 (with 蔡珂宜 & 何子毓) - Mozart",
+      "牧歌 - 沙汉昆",
+      "*—INTERMISSION—*",
+      "Symphony No. 1 in D major \"Titan\" - Mahler",
+      "Andante festivo, JS 34b - Sibelius"
+    ]
+  },
+  {
+    "type": "concert",
     "title": "\"跨越阿尔卑斯山\"--吕思清小提琴独奏音乐会",
     "date": "2026-09-27",
     "image": "../concerts/2026-09-27/cover.jpg",

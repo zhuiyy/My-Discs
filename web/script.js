@@ -9,6 +9,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const emptyState = document.getElementById('empty-state');
     const archiveStats = document.getElementById('archive-stats');
     const concertCount = document.getElementById('concert-count');
+    const concertSearchInput = document.getElementById('concert-search');
+    const clearConcertSearch = document.getElementById('clear-concert-search');
+    const concertEmptyState = document.getElementById('concert-empty-state');
     const modal = document.getElementById('modal');
     const modalBackdrop = modal.querySelector('.modal-backdrop');
     const modalContent = modal.querySelector('.modal-content');
@@ -55,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let collectionRecords = [];
     let concertRecords = [];
     let visibleCollectionRecords = [];
+    let visibleConcertRecords = [];
     let activeModalList = [];
     let activeModalIndex = -1;
     let lastFocusedBeforeModal = null;
@@ -63,6 +67,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let refreshTimer = null;
     let searchTimer = null;
     let searchIsComposing = false;
+    let concertSearchTimer = null;
+    let concertSearchIsComposing = false;
     let activeFilterAnimation = null;
     let modalCleanupTimer = null;
     let borrowedImage = null;
@@ -145,7 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
             item.source,
             item.venue,
             item.hall,
+            item.date,
+            formatDate(item.date),
             ...(item.tracks || []),
+            ...(item.program || []),
             ...(item.artists || []),
             ...(item.composers || []),
             ...(item.performers || []),
@@ -475,7 +484,34 @@ document.addEventListener('DOMContentLoaded', () => {
             item.element = createConcertCard(item, index);
             concertGallery.appendChild(item.element);
         });
-        concertCount.textContent = `${String(concertRecords.length).padStart(2, '0')} performances`;
+        applyConcertSearch();
+    }
+
+    function applyConcertSearch() {
+        window.clearTimeout(concertSearchTimer);
+        const query = concertSearchInput.value.trim().toLowerCase();
+        visibleConcertRecords = concertRecords.filter((item) => !query || item.searchText.includes(query));
+        const visibleIds = new Set(visibleConcertRecords.map((item) => item.uid));
+        concertRecords.forEach((item) => {
+            const isVisible = visibleIds.has(item.uid);
+            item.element.hidden = !isVisible;
+            item.element.setAttribute('aria-hidden', String(!isVisible));
+            item.element.tabIndex = isVisible ? 0 : -1;
+        });
+        clearConcertSearch.hidden = !query;
+        concertEmptyState.hidden = visibleConcertRecords.length !== 0;
+        concertGallery.querySelector('.timeline-track').hidden = visibleConcertRecords.length === 0;
+        const total = String(concertRecords.length).padStart(2, '0');
+        concertCount.textContent = query
+            ? `${String(visibleConcertRecords.length).padStart(2, '0')} / ${total} performances`
+            : `${total} performances`;
+        refreshScrollTriggers();
+    }
+
+    function scheduleConcertSearch() {
+        window.clearTimeout(concertSearchTimer);
+        clearConcertSearch.hidden = !concertSearchInput.value.trim();
+        concertSearchTimer = window.setTimeout(applyConcertSearch, searchDebounceMs);
     }
 
     function animateIntro() {
@@ -671,7 +707,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         lastFocusedBeforeModal = document.activeElement;
         activeSourceElement = sourceElement;
-        activeModalList = item.type === 'concert' ? concertRecords : visibleCollectionRecords;
+        activeModalList = item.type === 'concert' ? visibleConcertRecords : visibleCollectionRecords;
         activeModalIndex = Math.max(0, activeModalList.findIndex((record) => record.uid === item.uid));
         setModalContent(activeModalList[activeModalIndex] || item, sourceElement);
 
@@ -923,6 +959,25 @@ document.addEventListener('DOMContentLoaded', () => {
     genreFilter.addEventListener('change', () => {
         collectionState.genre = genreFilter.value;
         applyCollectionFilters();
+    });
+
+    concertSearchInput.addEventListener('compositionstart', () => {
+        concertSearchIsComposing = true;
+        window.clearTimeout(concertSearchTimer);
+    });
+    concertSearchInput.addEventListener('compositionend', () => {
+        concertSearchIsComposing = false;
+        scheduleConcertSearch();
+    });
+    concertSearchInput.addEventListener('input', () => {
+        if (!concertSearchIsComposing) {
+            scheduleConcertSearch();
+        }
+    });
+    clearConcertSearch.addEventListener('click', () => {
+        concertSearchInput.value = '';
+        applyConcertSearch();
+        concertSearchInput.focus();
     });
 
     modal.addEventListener('click', (event) => {

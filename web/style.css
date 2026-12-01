@@ -494,6 +494,27 @@ h1 {
     position: relative;
 }
 
+.concert-toolbar {
+    --line: #41413e;
+    --muted: var(--dark-muted);
+    --blue: var(--acid);
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+}
+
+.concert-toolbar .search-control {
+    border-top: 0;
+}
+
+.concert-toolbar input {
+    color: inherit;
+}
+
+.concert-section .empty-state {
+    border-color: #41413e;
+    color: var(--dark-muted);
+}
+
 .timeline-track {
     position: absolute;
     top: 0;

@@ -1153,14 +1153,16 @@ const siteData = [
     "title": "Bruckner: Symphony No. 5 in B-flat major",
     "date": "2025-11-26",
     "image": "../concerts/2025-11-26/cover.jpg",
-    "description": "- *Christian Thielemann & Vienna Philharmonic Orchestra*\n- 国家大剧院, 音乐厅",
+    "description": "- Symphony No. 5 in B-flat major - Bruckner\n- *Christian Thielemann & Vienna Philharmonic Orchestra*\n- 国家大剧院, 音乐厅",
     "venue": "国家大剧院",
     "hall": "音乐厅",
     "performers": [
       "Christian Thielemann",
       "Vienna Philharmonic Orchestra"
     ],
-    "program": []
+    "program": [
+      "Symphony No. 5 in B-flat major - Bruckner"
+    ]
   },
   {
     "type": "concert",
@@ -1194,14 +1196,16 @@ const siteData = [
     "title": "Mahler: Symphony No. 9 in D major",
     "date": "2025-05-13",
     "image": "../concerts/2025-05-13/cover.jpg",
-    "description": "- *Adam Fischer & Düsseldorf Symphony Orchestra*\n- 北京大学百周年纪念讲堂, 观众厅",
+    "description": "- Symphony No. 9 in D major - Mahler\n- *Adam Fischer & Düsseldorf Symphony Orchestra*\n- 北京大学百周年纪念讲堂, 观众厅",
     "venue": "北京大学百周年纪念讲堂",
     "hall": "观众厅",
     "performers": [
       "Adam Fischer",
       "Düsseldorf Symphony Orchestra"
     ],
-    "program": []
+    "program": [
+      "Symphony No. 9 in D major - Mahler"
+    ]
   },
   {
     "type": "concert",

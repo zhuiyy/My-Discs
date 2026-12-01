@@ -5,4 +5,6 @@ hall: "观众厅"
 performers:
   - "Adam Fischer"
   - "Düsseldorf Symphony Orchestra"
+program:
+  - "Symphony No. 9 in D major - Mahler"
 image: "cover.jpg"

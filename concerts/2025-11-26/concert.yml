@@ -5,4 +5,6 @@ hall: "音乐厅"
 performers:
   - "Christian Thielemann"
   - "Vienna Philharmonic Orchestra"
+program:
+  - "Symphony No. 5 in B-flat major - Bruckner"
 image: "cover.jpg"

@@ -559,6 +559,11 @@ h1 {
     transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
+.concert-entry.is-filtered-out {
+    display: none;
+    pointer-events: none;
+}
+
 .concert-entry.is-active::before {
     border-color: var(--acid);
     background: var(--acid);

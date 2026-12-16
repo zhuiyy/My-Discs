@@ -70,6 +70,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let concertSearchTimer = null;
     let concertSearchIsComposing = false;
     let activeFilterAnimation = null;
+    let activeConcertFilterAnimation = null;
+    let concertQuery = null;
     let modalCleanupTimer = null;
     let borrowedImage = null;
     let borrowedImageHome = null;
@@ -484,17 +486,50 @@ document.addEventListener('DOMContentLoaded', () => {
             item.element = createConcertCard(item, index);
             concertGallery.appendChild(item.element);
         });
-        applyConcertSearch();
+        applyConcertSearch(false);
     }
 
-    function applyConcertSearch() {
+    function applyConcertSearch(animate = true) {
         window.clearTimeout(concertSearchTimer);
         const query = concertSearchInput.value.trim().toLowerCase();
+        if (query === concertQuery) {
+            return;
+        }
+        concertQuery = query;
+
+        const allEntries = concertRecords.map((item) => item.element);
+        if (hasGSAP) {
+            // Finish the previous layout before measuring the next one. Returned
+            // enter/leave tweens belong to this timeline and finish with it.
+            if (activeConcertFilterAnimation) {
+                activeConcertFilterAnimation.progress(1).kill();
+                activeConcertFilterAnimation = null;
+            }
+            gsap.killTweensOf(allEntries);
+            if (animate) {
+                // Scroll reveals target the children; settle them so newly
+                // matched posters cannot remain invisible or animate twice.
+                concertRecords.forEach((item) => {
+                    if (item.revealAnimation) {
+                        item.revealAnimation.progress(1);
+                        item.revealAnimation.scrollTrigger?.kill();
+                        item.revealAnimation.kill();
+                        item.revealAnimation = null;
+                    }
+                });
+            }
+        }
+        const flipState = hasFlip && animate && !prefersReducedMotion()
+            ? Flip.getState(allEntries)
+            : null;
+
         visibleConcertRecords = concertRecords.filter((item) => !query || item.searchText.includes(query));
         const visibleIds = new Set(visibleConcertRecords.map((item) => item.uid));
         concertRecords.forEach((item) => {
             const isVisible = visibleIds.has(item.uid);
-            item.element.hidden = !isVisible;
+            // A class lets Flip temporarily display departing entries to fade
+            // them out; the global [hidden] rule would hide them immediately.
+            item.element.classList.toggle('is-filtered-out', !isVisible);
             item.element.setAttribute('aria-hidden', String(!isVisible));
             item.element.tabIndex = isVisible ? 0 : -1;
         });
@@ -505,7 +540,42 @@ document.addEventListener('DOMContentLoaded', () => {
         concertCount.textContent = query
             ? `${String(visibleConcertRecords.length).padStart(2, '0')} / ${total} performances`
             : `${total} performances`;
-        refreshScrollTriggers();
+        if (flipState) {
+            activeConcertFilterAnimation = Flip.from(flipState, {
+                absoluteOnLeave: true,
+                simple: true,
+                scale: false,
+                prune: true,
+                duration: 0.54,
+                ease: 'power2.inOut',
+                onEnter: (elements) => gsap.fromTo(elements, {
+                    autoAlpha: 0,
+                    y: 18
+                }, {
+                    autoAlpha: 1,
+                    y: 0,
+                    duration: 0.38,
+                    stagger: { amount: 0.12 },
+                    clearProps: 'opacity,visibility,transform'
+                }),
+                onLeave: (elements) => gsap.to(elements, {
+                    autoAlpha: 0,
+                    y: -12,
+                    duration: 0.22,
+                    stagger: { amount: 0.06 }
+                }),
+                onComplete: () => {
+                    activeConcertFilterAnimation = null;
+                    gsap.set(allEntries, { clearProps: 'opacity,visibility,transform' });
+                    refreshScrollTriggers();
+                }
+            });
+        } else {
+            if (hasGSAP) {
+                gsap.set(allEntries, { clearProps: 'opacity,visibility,transform' });
+            }
+            refreshScrollTriggers();
+        }
     }
 
     function scheduleConcertSearch() {
@@ -555,6 +625,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 defaults: { duration: 0.72, ease: 'power3.out' }
             });
+            item.revealAnimation = timeline;
             timeline
                 .from(date, { autoAlpha: 0, x: -18 })
                 .from(poster, { autoAlpha: 0, y: 34 }, '<0.04')
